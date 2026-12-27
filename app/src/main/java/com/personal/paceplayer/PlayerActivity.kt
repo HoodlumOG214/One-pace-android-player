@@ -186,6 +186,17 @@ class PlayerActivity : Activity() {
         infoTitle.text = ep.title
         val store = App.store
         val pick = App.pickLink(ep.links, store)
+        val wantsDub = store.version == "dub" || store.version == "cc" || store.version == "dubtitles"
+        if (wantsDub && (pick == null || pick.second != store.version)) {
+            val muhnUrl = MuhnPace.find(this, ep)
+            if (muhnUrl != null) {
+                linkKey = "${ep.slug}|en|muhn_dub|1080"
+                usedCachedLink = false
+                showLoading("Loading ${ep.label}: ${ep.title}\nMuhn Pace Dub · 1080p")
+                play(muhnUrl)
+                return
+            }
+        }
         if (pick == null) { showError("This episode has no video available yet."); return }
         val (lang, type, res) = pick
         val key = "${ep.slug}|$lang|$type|$res"
